@@ -8,6 +8,7 @@ export function getSocket() {
     socket = io(url, {
       withCredentials: true,
       autoConnect: true,
+      reconnectionAttempts: 2,
     });
   }
   return socket;
