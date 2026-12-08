@@ -1,0 +1,27 @@
+{
+  "nav": {
+    "home": "Home / SOS",
+    "command": "Command Center",
+    "needs": "Needs & Triage",
+    "inventory": "Inventory",
+    "orders": "Orders",
+    "fleet": "Fleet",
+    "simulator": "Simulator",
+    "audit": "Audit Log",
+    "equity": "Equity",
+    "driver": "Driver PWA",
+    "supplier": "Supplier Portal",
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "hero": {
+    "kicker": "Autonomous Emergency Response & Logistics Swarm",
+    "tagline": "Bridging supply and need, autonomously.",
+    "sosTitle": "Public Emergency SOS Request"
+  },
+  "command": {
+    "title": "Command Center",
+    "runCycle": "Run Swarm Cycle",
+    "prepositionTitle": "Predictive Pre-Positioning Suggestions"
+  }
+}

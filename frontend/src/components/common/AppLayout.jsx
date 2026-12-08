@@ -1,22 +1,24 @@
+import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore.js';
 import { SetuLogo } from './SetuLogo.jsx';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home / SOS', roles: null },
-  { to: '/command', label: 'Command Center', roles: ['admin', 'coordinator'] },
-  { to: '/needs', label: 'Needs & Triage', roles: ['admin', 'coordinator', 'citizen'] },
-  { to: '/inventory', label: 'Inventory', roles: ['admin', 'coordinator', 'supplier'] },
-  { to: '/orders', label: 'Orders', roles: ['admin', 'coordinator'] },
-  { to: '/fleet', label: 'Fleet', roles: ['admin', 'coordinator'] },
-  { to: '/simulator', label: 'Simulator', roles: ['admin', 'coordinator'] },
-  { to: '/audit', label: 'Audit Log', roles: ['admin', 'coordinator'] },
-  { to: '/equity', label: 'Equity', roles: ['admin', 'coordinator'] },
-  { to: '/driver', label: 'Driver PWA', roles: ['driver', 'admin'] },
-  { to: '/supplier', label: 'Supplier Portal', roles: ['supplier', 'admin'] },
+  { to: '/', key: 'nav.home', roles: null },
+  { to: '/command', key: 'nav.command', roles: ['admin', 'coordinator'] },
+  { to: '/needs', key: 'nav.needs', roles: ['admin', 'coordinator', 'citizen'] },
+  { to: '/inventory', key: 'nav.inventory', roles: ['admin', 'coordinator', 'supplier'] },
+  { to: '/orders', key: 'nav.orders', roles: ['admin', 'coordinator'] },
+  { to: '/fleet', key: 'nav.fleet', roles: ['admin', 'coordinator'] },
+  { to: '/simulator', key: 'nav.simulator', roles: ['admin', 'coordinator'] },
+  { to: '/audit', key: 'nav.audit', roles: ['admin', 'coordinator'] },
+  { to: '/equity', key: 'nav.equity', roles: ['admin', 'coordinator'] },
+  { to: '/driver', key: 'nav.driver', roles: ['driver', 'admin'] },
+  { to: '/supplier', key: 'nav.supplier', roles: ['supplier', 'admin'] },
 ];
 
 export function AppLayout() {
+  const { t, i18n } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
@@ -63,12 +65,27 @@ export function AppLayout() {
                   }`
                 }
               >
-                {item.label}
+                {t(item.key)}
               </NavLink>
             ))}
           </nav>
 
           <div className="flex items-center gap-3 text-sm">
+            <label htmlFor="lang-select" className="sr-only">
+              Language
+            </label>
+            <select
+              id="lang-select"
+              aria-label="Language"
+              value={i18n.language}
+              onChange={(e) => i18n.changeLanguage(e.target.value)}
+              className="rounded-md border border-slate-700 bg-[#070d1f] px-2 py-1 text-xs text-slate-200 focus:border-cyan-400 focus:outline-none"
+            >
+              <option value="en">EN</option>
+              <option value="te">తెలుగు</option>
+              <option value="hi">हिन्दी</option>
+            </select>
+
             {user ? (
               <>
                 <span className="text-slate-300">
@@ -79,7 +96,7 @@ export function AppLayout() {
                   onClick={handleLogout}
                   className="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-cyan-400"
                 >
-                  Sign out
+                  {t('nav.signOut')}
                 </button>
               </>
             ) : (
@@ -87,7 +104,7 @@ export function AppLayout() {
                 to="/auth"
                 className="rounded-md bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-cyan-400"
               >
-                Sign in
+                {t('nav.signIn')}
               </Link>
             )}
           </div>
@@ -99,7 +116,7 @@ export function AppLayout() {
       </main>
 
       <footer className="border-t border-slate-800/80 bg-[#0b1430] py-4 text-center text-xs text-slate-400">
-        Setu — Bridging supply and need, autonomously.
+        Setu — {t('hero.tagline')}
       </footer>
     </div>
   );

@@ -8,33 +8,15 @@ import { useAuthStore } from './store/authStore.js';
 const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
 const CommandCenterPage = lazy(() => import('./pages/CommandCenterPage.jsx'));
-const InventoryPage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.InventoryPage }))
-);
-const OrdersPage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.OrdersPage }))
-);
-const FleetPage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.FleetPage }))
-);
-const NeedsTriagePage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.NeedsTriagePage }))
-);
-const SimulatorPage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.SimulatorPage }))
-);
-const AuditLogPage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.AuditLogPage }))
-);
-const EquityPage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.EquityPage }))
-);
-const DriverPwaPage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.DriverPwaPage }))
-);
-const SupplierPortalPage = lazy(() =>
-  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.SupplierPortalPage }))
-);
+const InventoryPage = lazy(() => import('./pages/InventoryPage.jsx'));
+const OrdersPage = lazy(() => import('./pages/OrdersPage.jsx'));
+const FleetPage = lazy(() => import('./pages/FleetPage.jsx'));
+const NeedsTriagePage = lazy(() => import('./pages/NeedsTriagePage.jsx'));
+const SimulatorPage = lazy(() => import('./pages/SimulatorPage.jsx'));
+const AuditLogPage = lazy(() => import('./pages/AuditLogPage.jsx'));
+const EquityPage = lazy(() => import('./pages/EquityPage.jsx'));
+const DriverPwaPage = lazy(() => import('./pages/DriverPwaPage.jsx'));
+const SupplierPortalPage = lazy(() => import('./pages/SupplierPortalPage.jsx'));
 
 function App() {
   const fetchMe = useAuthStore((s) => s.fetchMe);

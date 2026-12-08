@@ -1,8 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ErrorBanner } from '../components/common/ErrorBanner.jsx';
 import { LoadingState } from '../components/common/LoadingState.jsx';
 import { AgentFeed } from '../components/feed/AgentFeed.jsx';
 import { CommandMap } from '../components/map/CommandMap.jsx';
+import { api } from '../services/api.js';
 import { getSocket } from '../services/socket.js';
 import { useSwarmStore } from '../store/swarmStore.js';
 
@@ -25,8 +27,16 @@ export default function CommandCenterPage() {
     updateSummary,
   } = useSwarmStore();
 
+  const { t } = useTranslation();
+  const [prepositions, setPrepositions] = useState([]);
+
   useEffect(() => {
     fetchCommandData();
+    api
+      .get('/analytics/preposition')
+      .then((res) => setPrepositions(res.data.data?.suggestions || []))
+      .catch(() => {});
+
     const socket = getSocket();
     const onLog = (entry) => pushAgentLog(entry);
     const onSummary = (nextSummary) => updateSummary(nextSummary);
@@ -56,7 +66,7 @@ export default function CommandCenterPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Command Center</h1>
+          <h1 className="text-2xl font-bold text-white">{t('command.title')}</h1>
           <p className="text-xs text-slate-400">
             Real-time multi-agent swarm coordination across Hyderabad &amp; Telangana
           </p>
@@ -66,7 +76,7 @@ export default function CommandCenterPage() {
           onClick={triggerSwarmCycle}
           className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-cyan-400"
         >
-          Run Swarm Cycle
+          {t('command.runCycle')}
         </button>
       </div>
 
@@ -121,6 +131,21 @@ export default function CommandCenterPage() {
           <AgentFeed logs={agentLogs} />
         </div>
       </div>
+
+      {prepositions.length > 0 && (
+        <section aria-labelledby="preposition-heading" className="rounded-xl border border-amber-500/30 bg-[#0b1430] p-4 space-y-2">
+          <h2 id="preposition-heading" className="text-sm font-semibold text-amber-300">
+            {t('command.prepositionTitle')}
+          </h2>
+          <ul className="space-y-1.5 text-xs text-slate-200">
+            {prepositions.map((p) => (
+              <li key={p.zoneId}>
+                <strong className="text-white">{p.zoneName} ({p.riskLevel}):</strong> {p.recommendedAction}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

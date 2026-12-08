@@ -1,0 +1,15 @@
+{
+  "name": "Setu Driver PWA",
+  "short_name": "Setu Driver",
+  "start_url": "/driver",
+  "display": "standalone",
+  "background_color": "#070d1f",
+  "theme_color": "#22d3ee",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
