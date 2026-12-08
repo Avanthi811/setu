@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { startAgentScheduler, stopAgentScheduler } from './agents/orchestrator.js';
 import { createApp, getAllowedOrigins } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
@@ -19,6 +20,10 @@ async function start() {
     }
   }
 
+  if (env.NODE_ENV !== 'test') {
+    startAgentScheduler();
+  }
+
   server.listen(env.PORT, '0.0.0.0', () => {
     logger.info('Setu backend listening', { port: env.PORT, env: env.NODE_ENV });
   });
@@ -26,6 +31,7 @@ async function start() {
 
 function shutdown(signal) {
   logger.info('Graceful shutdown initiated', { signal });
+  stopAgentScheduler();
   io.close();
   server.close(async () => {
     await disconnectDB();
