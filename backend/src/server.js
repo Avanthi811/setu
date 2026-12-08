@@ -1,7 +1,8 @@
 import http from 'node:http';
+import { createApp, getAllowedOrigins } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
-import { createApp, getAllowedOrigins } from './app.js';
+import { logger } from './config/logger.js';
 import { attachSocketIO } from './sockets/index.js';
 
 const app = createApp();
@@ -12,16 +13,19 @@ async function start() {
   try {
     await connectDB();
   } catch (err) {
-    console.error(`MongoDB connection failed: ${err.message}`);
+    logger.error('MongoDB connection failed', { error: err.message });
+    if (env.NODE_ENV === 'production') {
+      process.exit(1);
+    }
   }
 
   server.listen(env.PORT, '0.0.0.0', () => {
-    console.log(`Setu backend listening on http://0.0.0.0:${env.PORT} (${env.NODE_ENV})`);
+    logger.info('Setu backend listening', { port: env.PORT, env: env.NODE_ENV });
   });
 }
 
 function shutdown(signal) {
-  console.log(`Received ${signal}. Shutting down gracefully...`);
+  logger.info('Graceful shutdown initiated', { signal });
   io.close();
   server.close(async () => {
     await disconnectDB();
@@ -29,7 +33,7 @@ function shutdown(signal) {
   });
 
   setTimeout(() => {
-    console.error('Forced shutdown after timeout.');
+    logger.error('Forced shutdown after timeout');
     process.exit(1);
   }, 10000).unref();
 }

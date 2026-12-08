@@ -1,3 +1,5 @@
+import { logger } from '../config/logger.js';
+
 export class AppError extends Error {
   constructor(message, statusCode = 500, code = 'INTERNAL_ERROR') {
     super(message);
@@ -25,7 +27,7 @@ export function errorHandler(err, _req, res, _next) {
       : err.message || 'An unexpected error occurred';
 
   if (statusCode >= 500) {
-    console.error(`[Error] ${err.message}`);
+    logger.error('Unhandled request error', { error: err.message, code, statusCode });
   }
 
   res.status(statusCode).json({

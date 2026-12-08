@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+  --color-navy-950: #070d1f;
+  --color-navy-900: #0b1430;
+  --color-navy-800: #132046;
+  --color-cyan-primary: #22d3ee;
+  --color-amber-warning: #f59e0b;
+  --color-red-critical: #ef4444;
+}
+
 @layer base {
   body {
     background-color: #070d1f;
