@@ -27,10 +27,18 @@ const needItemSchema = z.object({
   unit: z.string().trim().optional().default('units'),
 });
 
-const needSchema = z.object({
+const PHONE_REGEX = /^[+\d\s-]{6,30}$/;
+
+const needBaseSchema = z.object({
   zoneId: z.string().optional(),
-  requesterName: z.string().trim().min(2).max(120),
-  contactPhone: z.string().trim().max(30).optional().default(''),
+  requesterName: z.string().trim().max(120).optional().default(''),
+  contactPhone: z
+    .string()
+    .trim()
+    .max(30)
+    .optional()
+    .default('')
+    .refine((val) => !val || PHONE_REGEX.test(val), 'Phone may only contain digits, +, spaces, and dashes (min 6 chars)'),
   location: z.object({
     type: z.literal('Point').default('Point'),
     coordinates: z.array(z.number()).length(2),
@@ -48,13 +56,27 @@ const needSchema = z.object({
   notes: z.string().max(500).optional().default(''),
 });
 
-const sosSchema = needSchema.extend({
-  website: z.string().optional().default(''),
-});
+const requireContact = (data, ctx) => {
+  if (!data.requesterName && !data.contactPhone) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['requesterName'],
+      message: 'Please provide either a name or a contact phone number',
+    });
+  }
+};
+
+const needSchema = needBaseSchema.superRefine(requireContact);
+
+const sosSchema = needBaseSchema
+  .extend({
+    website: z.string().optional().default(''),
+  })
+  .superRefine(requireContact);
 
 router.get('/', authenticate, listNeeds);
 router.post('/sos', sosLimiter, validate({ body: sosSchema }), submitPublicSos);
 router.post('/', authenticate, authorize('admin', 'coordinator', 'citizen'), validate({ body: needSchema }), createNeed);
-router.patch('/:id', authenticate, authorize('admin', 'coordinator'), validate({ body: needSchema.partial() }), updateNeed);
+router.patch('/:id', authenticate, authorize('admin', 'coordinator'), validate({ body: needBaseSchema.partial() }), updateNeed);
 
 export default router;

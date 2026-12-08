@@ -71,6 +71,29 @@ describe('Versioned REST APIs and Seed Script', () => {
     expect(okRes.status).toBe(201);
     expect(okRes.body.data.source).toBe('sos_public');
     expect(okRes.body.data.priorityScore).toBeGreaterThanOrEqual(40);
+
+    const noContact = await request(app).post('/api/v1/needs/sos').send({
+      location: { type: 'Point', coordinates: [78.487, 17.372] },
+      items: [{ category: 'water', name: 'Water', quantity: 2, unit: 'cans' }],
+      peopleCount: 2,
+    });
+    expect(noContact.status).toBe(400);
+
+    const badPhone = await request(app).post('/api/v1/needs/sos').send({
+      contactPhone: 'invalid@@',
+      location: { type: 'Point', coordinates: [78.487, 17.372] },
+      items: [{ category: 'water', name: 'Water', quantity: 2, unit: 'cans' }],
+      peopleCount: 2,
+    });
+    expect(badPhone.status).toBe(400);
+
+    const phoneOnly = await request(app).post('/api/v1/needs/sos').send({
+      contactPhone: '+91 98490-00111',
+      location: { type: 'Point', coordinates: [78.487, 17.372] },
+      items: [{ category: 'water', name: 'Water', quantity: 2, unit: 'cans' }],
+      peopleCount: 2,
+    });
+    expect(phoneOnly.status).toBe(201);
   });
 
   it('supports inventory pagination, coldChain filtering, order approval RBAC, and driver PoD', async () => {

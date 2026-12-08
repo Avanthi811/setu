@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ErrorBanner } from '../components/common/ErrorBanner.jsx';
 import { api } from '../services/api.js';
 
+const PHONE_REGEX = /^[+\d\s-]{6,30}$/;
+
 export default function LandingPage() {
   const [requesterName, setRequesterName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
@@ -13,19 +15,37 @@ export default function LandingPage() {
   const [medicalUrgent, setMedicalUrgent] = useState(false);
   const [isolated, setIsolated] = useState(false);
   const [website, setWebsite] = useState('');
+  const [contactError, setContactError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const [status, setStatus] = useState(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSosSubmit(e) {
     e.preventDefault();
-    setSubmitting(true);
+    const trimmedName = requesterName.trim();
+    const trimmedPhone = contactPhone.trim();
+
+    setContactError('');
+    setPhoneError('');
     setError('');
     setStatus(null);
+
+    if (!trimmedName && !trimmedPhone) {
+      setContactError('Please provide at least a name or a contact phone number.');
+      return;
+    }
+
+    if (trimmedPhone && !PHONE_REGEX.test(trimmedPhone)) {
+      setPhoneError('Phone may only contain digits, +, spaces, and dashes (min 6 characters).');
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const res = await api.post('/needs/sos', {
-        requesterName,
-        contactPhone,
+        requesterName: trimmedName,
+        contactPhone: trimmedPhone,
         location: { type: 'Point', coordinates: [78.4867, 17.3713] },
         items: [{ category, name: itemName, quantity: Number(quantity), unit: 'units' }],
         peopleCount: Number(peopleCount),
@@ -35,12 +55,24 @@ export default function LandingPage() {
       setStatus(`SOS received (Priority Score: ${res.data.data.priorityScore}/100)`);
       setRequesterName('');
       setContactPhone('');
+      setPeopleCount(5);
+      setCategory('water');
+      setItemName('Drinking Water 20L Can');
+      setQuantity(10);
+      setMedicalUrgent(false);
+      setIsolated(false);
     } catch (err) {
       setError(err.response?.data?.error?.message || 'Unable to submit SOS request');
     } finally {
       setSubmitting(false);
     }
   }
+
+  const nameDescribedBy = contactError ? 'sos-contact-error' : undefined;
+  const phoneDescribedBy =
+    [contactError && 'sos-contact-error', phoneError && 'sos-phone-error']
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
@@ -77,7 +109,7 @@ export default function LandingPage() {
           Public Emergency SOS Request
         </h2>
         <p className="mt-1 text-xs text-slate-400">
-          No login required. Requests are triaged immediately by priority score.
+          No login required. Provide at least a name or phone number.
         </p>
 
         <div className="mt-4 space-y-3">
@@ -93,7 +125,7 @@ export default function LandingPage() {
           )}
         </div>
 
-        <form onSubmit={handleSosSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSosSubmit} noValidate className="mt-4 space-y-4">
           <div className="hidden" aria-hidden="true">
             <label htmlFor="sos-website">Website</label>
             <input
@@ -106,15 +138,25 @@ export default function LandingPage() {
             />
           </div>
 
+          {contactError && (
+            <p id="sos-contact-error" role="alert" className="text-xs font-medium text-red-300">
+              {contactError}
+            </p>
+          )}
+
           <div>
             <label htmlFor="sos-name" className="block text-xs font-medium text-slate-300">
               Name or Shelter
             </label>
             <input
               id="sos-name"
-              required
               value={requesterName}
-              onChange={(e) => setRequesterName(e.target.value)}
+              aria-invalid={Boolean(contactError)}
+              aria-describedby={nameDescribedBy}
+              onChange={(e) => {
+                setRequesterName(e.target.value);
+                if (contactError) setContactError('');
+              }}
               className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070d1f] px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
               placeholder="e.g. Chaderghat Relief Camp"
             />
@@ -128,10 +170,21 @@ export default function LandingPage() {
               <input
                 id="sos-phone"
                 value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value)}
+                aria-invalid={Boolean(contactError || phoneError)}
+                aria-describedby={phoneDescribedBy}
+                onChange={(e) => {
+                  setContactPhone(e.target.value);
+                  if (contactError) setContactError('');
+                  if (phoneError) setPhoneError('');
+                }}
                 className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070d1f] px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
                 placeholder="+91-98490..."
               />
+              {phoneError && (
+                <p id="sos-phone-error" role="alert" className="mt-1 text-xs font-medium text-red-300">
+                  {phoneError}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="sos-people" className="block text-xs font-medium text-slate-300">

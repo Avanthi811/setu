@@ -3,8 +3,8 @@ import mongoose from 'mongoose';
 const needRequestSchema = new mongoose.Schema(
   {
     zoneId: { type: mongoose.Schema.Types.ObjectId, ref: 'Zone', default: null },
-    requesterName: { type: String, required: true, trim: true },
-    contactPhone: { type: String, default: '' },
+    requesterName: { type: String, trim: true, default: '' },
+    contactPhone: { type: String, trim: true, default: '' },
     location: {
       type: { type: String, enum: ['Point'], default: 'Point' },
       coordinates: { type: [Number], required: true },
