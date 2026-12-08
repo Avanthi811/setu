@@ -1,19 +1,24 @@
 import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
+import { MemoryRouter } from 'react-router-dom';
 import App from './App.jsx';
+import { useAuthStore } from './store/authStore.js';
 
-describe('App shell', () => {
-  it('renders Setu heading, tagline, and accessible landmarks', async () => {
-    const { container } = render(<App />);
+describe('App shell & Landing page', () => {
+  beforeEach(() => {
+    useAuthStore.setState({ user: null, initialized: true, loading: false, error: null });
+  });
 
-    expect(screen.getByRole('heading', { name: 'Setu' })).toBeInTheDocument();
-    expect(
-      screen.getByText(/Bridging supply and need, autonomously\./i, { selector: 'p' })
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /skip to content/i })).toHaveAttribute(
-      'href',
-      '#main-content'
+  it('renders Setu heading, public SOS form, landmarks, and passes axe', async () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
     );
+
+    expect(await screen.findByRole('heading', { name: 'Setu' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Public Emergency SOS Request/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /skip to content/i })).toHaveAttribute('href', '#main-content');
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();

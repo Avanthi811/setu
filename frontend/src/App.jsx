@@ -1,58 +1,141 @@
-import { SetuLogo } from './components/common/SetuLogo.jsx';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppLayout } from './components/common/AppLayout.jsx';
+import { LoadingState } from './components/common/LoadingState.jsx';
+import { ProtectedRoute } from './components/common/ProtectedRoute.jsx';
+import { useAuthStore } from './store/authStore.js';
+
+const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
+const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
+const CommandCenterPage = lazy(() => import('./pages/CommandCenterPage.jsx'));
+const InventoryPage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.InventoryPage }))
+);
+const OrdersPage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.OrdersPage }))
+);
+const FleetPage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.FleetPage }))
+);
+const NeedsTriagePage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.NeedsTriagePage }))
+);
+const SimulatorPage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.SimulatorPage }))
+);
+const AuditLogPage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.AuditLogPage }))
+);
+const EquityPage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.EquityPage }))
+);
+const DriverPwaPage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.DriverPwaPage }))
+);
+const SupplierPortalPage = lazy(() =>
+  import('./pages/PlaceholderPages.jsx').then((m) => ({ default: m.SupplierPortalPage }))
+);
 
 function App() {
+  const fetchMe = useAuthStore((s) => s.fetchMe);
+  const initialized = useAuthStore((s) => s.initialized);
+
+  useEffect(() => {
+    if (!initialized) {
+      fetchMe();
+    }
+  }, [fetchMe, initialized]);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#070d1f] text-slate-100">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-cyan-400 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950 focus:outline-none"
-      >
-        Skip to content
-      </a>
-
-      <header className="border-b border-slate-800/80 bg-[#0b1430]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <SetuLogo className="h-7 w-7" />
-            <span className="text-xl font-bold tracking-tight text-white">Setu</span>
-          </div>
-          <nav aria-label="Primary">
-            <ul className="flex items-center gap-6 text-sm text-slate-300">
-              <li>
-                <a
-                  href="#main-content"
-                  className="hover:text-cyan-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded px-1 py-0.5"
-                >
-                  Command Center
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </header>
-
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-16"
-      >
-        <section aria-labelledby="app-title" className="max-w-2xl space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
-            Autonomous Emergency Response &amp; Logistics Swarm
-          </p>
-          <h1 id="app-title" className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Setu
-          </h1>
-          <p className="text-base leading-relaxed text-slate-300">
-            Bridging supply and need, autonomously.
-          </p>
-        </section>
-      </main>
-
-      <footer className="border-t border-slate-800/80 bg-[#0b1430] py-4 text-center text-xs text-slate-400">
-        Setu — Bridging supply and need, autonomously.
-      </footer>
-    </div>
+    <Suspense fallback={<LoadingState label="Loading module..." />}>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route
+            path="/command"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'coordinator']}>
+                <CommandCenterPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/needs"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'coordinator', 'citizen']}>
+                <NeedsTriagePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/inventory"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'coordinator', 'supplier']}>
+                <InventoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'coordinator']}>
+                <OrdersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/fleet"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'coordinator']}>
+                <FleetPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/simulator"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'coordinator']}>
+                <SimulatorPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/audit"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'coordinator']}>
+                <AuditLogPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/equity"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'coordinator']}>
+                <EquityPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/driver"
+            element={
+              <ProtectedRoute allowedRoles={['driver', 'admin']}>
+                <DriverPwaPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/supplier"
+            element={
+              <ProtectedRoute allowedRoles={['supplier', 'admin']}>
+                <SupplierPortalPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }
 
