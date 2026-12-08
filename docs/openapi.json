@@ -1,0 +1,28 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Setu Autonomous Emergency Logistics API",
+    "version": "1.0.0",
+    "description": "Versioned REST API for Setu emergency response and supply chain swarm."
+  },
+  "servers": [{ "url": "/api/v1" }],
+  "paths": {
+    "/health": { "get": { "summary": "Health check", "responses": { "200": { "description": "OK" } } } },
+    "/auth/register": { "post": { "summary": "Register user", "responses": { "201": { "description": "Created" } } } },
+    "/auth/login": { "post": { "summary": "Login with optional TOTP", "responses": { "200": { "description": "OK" } } } },
+    "/auth/refresh": { "post": { "summary": "Rotate refresh token cookie", "responses": { "200": { "description": "OK" } } } },
+    "/auth/logout": { "post": { "summary": "Revoke session", "responses": { "200": { "description": "OK" } } } },
+    "/auth/me": { "get": { "summary": "Current user profile", "responses": { "200": { "description": "OK" } } } },
+    "/zones": { "get": { "summary": "List operational zones", "responses": { "200": { "description": "Paginated zones" } } } },
+    "/hazards": { "get": { "summary": "List active/historical hazards", "responses": { "200": { "description": "Paginated hazards" } } } },
+    "/suppliers": { "get": { "summary": "List regional suppliers", "responses": { "200": { "description": "Paginated suppliers" } } } },
+    "/inventory": { "get": { "summary": "List inventory items with expiry/cold-chain filters", "responses": { "200": { "description": "Paginated inventory" } } } },
+    "/vehicles": { "get": { "summary": "List fleet vehicles", "responses": { "200": { "description": "Paginated vehicles" } } } },
+    "/needs": { "get": { "summary": "List triaged need requests", "responses": { "200": { "description": "Paginated needs" } } } },
+    "/needs/sos": { "post": { "summary": "Public no-login SOS request (rate-limited, honeypot)", "responses": { "201": { "description": "Created" } } } },
+    "/orders": { "get": { "summary": "List procurement orders", "responses": { "200": { "description": "Paginated orders" } } } },
+    "/orders/{id}/approve": { "post": { "summary": "Approve high-value order", "responses": { "200": { "description": "Approved" } } } },
+    "/deliveries": { "get": { "summary": "List deliveries", "responses": { "200": { "description": "Paginated deliveries" } } } },
+    "/deliveries/{id}/pod": { "post": { "summary": "Submit proof of delivery", "responses": { "200": { "description": "Delivered" } } } }
+  }
+}

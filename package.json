@@ -7,6 +7,7 @@
     "build": "npm --prefix frontend run build",
     "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
     "test": "npm --prefix backend test && npm --prefix frontend test",
+    "seed": "npm --prefix backend run seed",
     "start": "npm --prefix backend start"
   },
   "devDependencies": {
